@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARM CURE 🌾 - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="glass-panel">
+            <h1>Welcome to <span>FARM CURE</span> 🌾</h1>
+            <p>Login with your Database Credentials</p>
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div style="color: #ff6b6b; margin-bottom: 15px; font-size: 14px;">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/login">
+                <div class="input-group">
+                    <input type="text" name="username" placeholder="Farmer's Name" required autocomplete="off">
+                    <input type="password" name="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Enter Farm Cure</button>
+            </form>
+            
+            <div style="margin-top: 20px; font-size: 14px;">
+                <a href="{{ url_for('register') }}" style="color: #7ceca4; text-decoration: none;">New Farmer? Register here</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

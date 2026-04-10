@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARM CURE 🌾</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="chat-body">
+
+<div class="main-wrapper">
+    <!-- Crop Container -->
+    <div class="crop-container glass-panel" id="crop-container" style="display: none;">
+        <h3>🌾 Select Crop</h3>
+        <div class="crop-grid">
+            <button class="crop-btn" onclick="selectCrop('Rice')">Rice</button>
+            <button class="crop-btn" onclick="selectCrop('Wheat')">Wheat</button>
+            <button class="crop-btn" onclick="selectCrop('Tomato')">Tomato</button>
+            <button class="crop-btn" onclick="selectCrop('Potato')">Potato</button>
+            <button class="crop-btn" onclick="selectCrop('Onion')">Onion</button>
+            <button class="crop-btn" onclick="selectCrop('Maize')">Maize</button>
+            <button class="crop-btn" onclick="selectCrop('Cotton')">Cotton</button>
+            <button class="crop-btn" onclick="selectCrop('Sugarcane')">Sugarcane</button>
+            <button class="crop-btn" onclick="selectCrop('Chili')">Chili</button>
+            <button class="crop-btn" onclick="selectCrop('Brinjal')">Brinjal</button>
+            <button class="crop-btn" onclick="selectCrop('Groundnut')">Groundnut</button>
+            <button class="crop-btn" onclick="selectCrop('Sunflower')">Sunflower</button>
+            <button class="crop-btn" onclick="selectCrop('Millets')">Millets</button>
+            <button class="crop-btn" onclick="selectCrop('Pulses')">Pulses</button>
+            <button class="crop-btn" onclick="selectCrop('Banana')">Banana</button>
+        </div>
+    </div>
+
+<div class="chat-container glass-panel">
+    <div class="chat-header">
+        <div class="header-info">
+            <h2>🌾 FARM CURE</h2>
+            <span class="user-badge">Hi, {{ username }}!</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+
+    <div id="chat-box" class="chat-box">
+        <div class="bot message bubble">🤖 Namaste {{ username }}! I am FARM CURE. Ask me anything about your crops!</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="E.g., My tomato leaves are turning yellow..." autocomplete="off">
+        <button class="btn-primary btn-send" onclick="sendMessage()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" fill="white"/>
+            </svg>
+        </button>
+    </div>
+</div>
+</div>
+
+<script>
+    // Show crops panel automatically upon successful rendering of the home page
+    document.getElementById("crop-container").style.display = "block";
+
+    function selectCrop(cropName) {
+        let input = document.getElementById("user-input");
+        input.value = "Give me precautions for " + cropName + " crop";
+        sendMessage();
+    }
+
+    document.getElementById("user-input").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+    async function sendMessage() {
+        let input = document.getElementById("user-input");
+        let message = input.value.trim();
+
+        if (!message) return;
+
+        let chatBox = document.getElementById("chat-box");
+        let btnSend = document.querySelector(".btn-send");
+
+        // Display user message
+        chatBox.innerHTML += `<div class="user message bubble">👨‍🌾 ${message}</div>`;
+        input.value = "";
+        
+        // Add typing indicator
+        let typingId = "typing-" + Date.now();
+        chatBox.innerHTML += `<div id="${typingId}" class="bot message bubble" style="opacity: 0.7;">🤖 Thinking...</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            btnSend.style.opacity = '0.5';
+            btnSend.style.pointerEvents = 'none';
+            
+            let response = await fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: message})
+            });
+
+            // Remove typing indicator
+            let typingMsg = document.getElementById(typingId);
+            if(typingMsg) typingMsg.remove();
+
+            if (response.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
+
+            let data = await response.json();
+            chatBox.innerHTML += `<div class="bot message bubble">🤖 ${data.reply}</div>`;
+        } catch (error) {
+            let typingMsg = document.getElementById(typingId);
+            if(typingMsg) typingMsg.remove();
+            
+            chatBox.innerHTML += `<div class="bot message bubble error">🤖 Oops! Encountered an error getting response.</div>`;
+        } finally {
+            btnSend.style.opacity = '1';
+            btnSend.style.pointerEvents = 'auto';
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+</script>
+
+</body>
+</html>
